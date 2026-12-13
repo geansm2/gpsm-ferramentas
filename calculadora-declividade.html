@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Calculadora de Declividade e Inclinação | GPSM Topografia</title>
+    <meta
+      name="description"
+      content="Calcule a declividade de um terreno, rampa ou estrada em porcentagem, graus e relação 1:X a partir do desnível e da distância horizontal. Conversões e dimensionamento gratuitos, sem cadastro."
+    />
+    <link rel="canonical" href="https://geansm2.github.io/gpsm-ferramentas/calculadora-declividade.html" />
+    <meta property="og:title" content="Calculadora de Declividade e Inclinação | GPSM Topografia" />
+    <meta property="og:description" content="Calcule declividade em %, graus e relação 1:X a partir do desnível e da distância. Grátis, sem cadastro." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef2ee;
+        --surface: #ffffff;
+        --surface-2: #e3ebe3;
+        --ink: #16211a;
+        --muted: #4c5d52;
+        --line: #c9d6ca;
+        --accent: #17604a;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcebe1;
+        --slope: #b96a12;
+        --error: #b3261e;
+        --focus: #b96a12;
+        --shadow: 0 18px 40px rgba(22, 43, 32, 0.10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1511;
+          --surface: #17211a;
+          --surface-2: #1f2d23;
+          --ink: #e9f1ea;
+          --muted: #a9bcae;
+          --line: #31453a;
+          --accent: #63c69c;
+          --accent-ink: #0c1a13;
+          --accent-soft: #20362a;
+          --slope: #e8a34e;
+          --error: #ff9d94;
+          --focus: #e8a34e;
+          --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16.5px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { text-decoration-thickness: 2px; }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+      /* ---------- Cabeçalho ---------- */
+      header.hero {
+        position: relative;
+        overflow: hidden;
+        margin: 0 -20px;
+        padding: 34px 20px 30px;
+      }
+      .contours { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.55; }
+      .contours path { fill: none; stroke: var(--line); stroke-width: 1.4; }
+      .hero-inner { position: relative; max-width: 1080px; margin: 0 auto; }
+      .brand {
+        display: inline-flex; align-items: center; gap: 9px;
+        font-weight: 700; letter-spacing: 0.02em; text-decoration: none; color: var(--ink);
+        min-height: 36px;
+      }
+      .brand svg { flex: none; }
+      .brand small { display: block; font-weight: 500; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+      h1 {
+        font-size: clamp(1.9rem, 5.4vw, 3.1rem);
+        line-height: 1.08; letter-spacing: -0.02em; font-weight: 800;
+        margin: 18px 0 12px; max-width: 16ch;
+      }
+      .lede { max-width: 62ch; color: var(--muted); font-size: 1.05rem; margin: 0; }
+      .lede strong { color: var(--ink); }
+
+      /* ---------- Calculadora ---------- */
+      .calc {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 22px;
+        margin-top: 8px;
+      }
+      .tabs {
+        display: flex; flex-wrap: wrap; gap: 6px;
+        background: var(--surface-2); border-radius: 12px; padding: 5px;
+        margin-bottom: 22px;
+      }
+      .tabs button {
+        flex: 1 1 auto; min-height: 44px; padding: 9px 14px;
+        border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+        font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      }
+      .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+      .panel[hidden] { display: none; }
+      .grid { display: grid; gap: 26px; }
+      @media (min-width: 860px) {
+        .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; }
+      }
+      .fields { display: grid; gap: 16px; }
+      @media (min-width: 520px) { .fields.two { grid-template-columns: 1fr 1fr; } }
+      .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+      .field .hint { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+      .input-row { display: flex; align-items: stretch; }
+      .input-row input {
+        flex: 1; min-width: 0; min-height: 52px;
+        font: inherit; font-family: "IBM Plex Mono", monospace; font-size: 1.15rem;
+        padding: 10px 14px; color: var(--ink);
+        background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px 0 0 10px;
+      }
+      .input-row .unit {
+        display: flex; align-items: center; padding: 0 14px;
+        background: var(--surface-2); border: 1.5px solid var(--line); border-left: 0;
+        border-radius: 0 10px 10px 0; font-weight: 600; color: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+      }
+      .input-row input[aria-invalid="true"] { border-color: var(--error); }
+      .error { color: var(--error); font-size: 0.88rem; margin: 6px 0 0; min-height: 0; }
+      .error:empty { display: none; }
+      .segmented { display: flex; gap: 6px; background: var(--surface-2); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+      .segmented button {
+        flex: 1; min-height: 42px; border: 0; border-radius: 7px; background: transparent;
+        color: var(--muted); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; padding: 8px 10px;
+      }
+      .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+
+      .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+      .result {
+        background: var(--accent-soft); border-radius: 12px; padding: 14px 12px; text-align: center;
+      }
+      .result .value {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600;
+        font-size: clamp(1.15rem, 4.6vw, 1.6rem); line-height: 1.15; overflow-wrap: anywhere;
+      }
+      .result .name { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+      .interpretation {
+        margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+      }
+      .interpretation .tag {
+        display: inline-block; font-weight: 700; font-size: 0.85rem;
+        background: var(--accent); color: var(--accent-ink);
+        padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+      }
+      .interpretation p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      .interpretation p strong { color: var(--ink); }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      .btn {
+        min-height: 46px; padding: 10px 18px; border-radius: 10px; cursor: pointer;
+        font: inherit; font-weight: 600; font-size: 0.95rem;
+        border: 1.5px solid var(--accent); background: transparent; color: var(--accent);
+      }
+      .btn:hover { background: var(--accent-soft); }
+      .copy-status { align-self: center; color: var(--muted); font-size: 0.9rem; }
+
+      figure.diagram { margin: 0; }
+      figure.diagram svg { width: 100%; height: auto; display: block; }
+      figure.diagram figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+      .dg-base { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
+      .dg-rise { stroke: var(--accent); stroke-width: 2.4; }
+      .dg-slope { stroke: var(--slope); stroke-width: 3.2; stroke-linecap: round; }
+      .dg-ground { stroke: var(--line); stroke-width: 1.4; }
+      .dg-arc { fill: none; stroke: var(--slope); stroke-width: 1.8; }
+      .dg-point { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+      .dg-label { font-family: "IBM Plex Mono", monospace; font-size: 15px; fill: var(--ink); font-weight: 600; }
+      .dg-label-sub { font-family: "Archivo", sans-serif; font-size: 12.5px; fill: var(--muted); font-weight: 600; }
+
+      /* ---------- Seções de conteúdo ---------- */
+      section.block { margin-top: 44px; }
+      h2 { font-size: clamp(1.35rem, 3.6vw, 1.8rem); letter-spacing: -0.015em; margin: 0 0 12px; line-height: 1.2; }
+      h3 { font-size: 1.05rem; margin: 0 0 6px; }
+      .block p { color: var(--muted); max-width: 72ch; }
+      .block p strong { color: var(--ink); }
+      .formula {
+        font-family: "IBM Plex Mono", monospace; font-size: clamp(0.95rem, 3.4vw, 1.12rem);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px 18px; margin: 14px 0; overflow-wrap: anywhere; line-height: 1.7;
+      }
+      .formula .op { color: var(--slope); font-weight: 600; }
+      .examples { display: grid; gap: 12px; margin-top: 16px; }
+      @media (min-width: 760px) { .examples { grid-template-columns: repeat(3, 1fr); } }
+      .example { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+      .example .nums { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.02rem; line-height: 1.6; }
+      .example p { margin: 8px 0 0; font-size: 0.92rem; }
+      .uses { display: grid; gap: 12px; margin-top: 16px; }
+      @media (min-width: 760px) { .uses { grid-template-columns: 1fr 1fr; } }
+      .use { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+      .use p { margin: 0; font-size: 0.95rem; }
+
+      .table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
+      caption { text-align: left; padding: 14px 18px 4px; color: var(--muted); font-size: 0.9rem; }
+      th, td { padding: 11px 18px; text-align: right; }
+      th:first-child, td:first-child { text-align: left; }
+      thead th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border-bottom: 1.5px solid var(--line); }
+      tbody td { font-family: "IBM Plex Mono", monospace; border-bottom: 1px solid var(--line); }
+      tbody tr:last-child td { border-bottom: 0; }
+      tbody tr:hover { background: var(--accent-soft); }
+      td .note { font-family: "Archivo", sans-serif; color: var(--muted); font-size: 0.85rem; }
+      .use-row {
+        font: inherit; font-family: "Archivo", sans-serif; font-weight: 600; font-size: 0.85rem;
+        min-height: 36px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+        border: 1.5px solid var(--accent); background: transparent; color: var(--accent);
+      }
+      .use-row:hover { background: var(--accent-soft); }
+      @media (max-width: 560px) {
+        th, td { padding: 10px 12px; }
+        .col-ratio, .col-note { display: none; }
+        .tabs button { flex: 1 1 30%; font-size: 0.82rem; padding: 8px 6px; line-height: 1.25; }
+        .calc { padding: 16px; }
+      }
+
+      details {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 4px 18px; margin-bottom: 10px;
+      }
+      summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; display: flex; align-items: center; }
+      details p { margin: 0 0 14px; }
+
+      .cta {
+        margin-top: 48px; background: var(--accent); color: var(--accent-ink);
+        border-radius: var(--radius); padding: 28px 24px;
+      }
+      .cta h2 { color: inherit; margin-bottom: 8px; }
+      .cta p { margin: 0 0 18px; max-width: 62ch; opacity: 0.92; }
+      .cta a {
+        display: inline-flex; align-items: center; min-height: 48px; padding: 11px 20px;
+        background: var(--surface); color: var(--accent); font-weight: 700;
+        border-radius: 10px; text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) { .cta a { color: #0c1a13; background: #e9f1ea; } }
+      footer { margin-top: 36px; color: var(--muted); font-size: 0.9rem; }
+      footer a { display: inline-flex; align-items: center; min-height: 36px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <svg class="contours" viewBox="0 0 1080 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-40 300 C 180 250, 320 300, 520 240 S 900 190, 1120 230" />
+          <path d="M-40 255 C 200 205, 360 255, 560 195 S 920 145, 1120 185" />
+          <path d="M-40 210 C 220 160, 400 210, 600 150 S 940 100, 1120 140" />
+          <path d="M-40 165 C 240 115, 440 165, 640 105 S 960 55, 1120 95" />
+          <path d="M-40 120 C 260 70, 480 120, 680 60 S 980 10, 1120 50" />
+          <path d="M-40 75 C 280 25, 520 75, 720 15 S 1000 -35, 1120 5" />
+        </svg>
+        <div class="hero-inner">
+          <a class="brand" href="https://gpsmtopografia.blogspot.com/">
+            <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+              <path d="M3 27 L25 9 L25 27 Z" fill="none" stroke="var(--slope)" stroke-width="2.6" stroke-linejoin="round" />
+              <path d="M3 27 H31" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="25" cy="9" r="2.6" fill="var(--accent)" />
+            </svg>
+            <span>GPSM Topografia<small>Blog de topografia e georreferenciamento</small></span>
+          </a>
+          <h1>Calculadora de declividade e inclinação</h1>
+          <p class="lede">
+            Informe o <strong>desnível</strong> e a <strong>distância horizontal</strong> para obter a declividade em
+            <strong>porcentagem</strong>, o ângulo em <strong>graus</strong> e a relação <strong>1:X</strong> — ou converta
+            entre os três formatos e dimensione rampas, acessos e terrenos. Grátis, sem cadastro, direto no navegador.
+          </p>
+        </div>
+      </header>
+
+      <main>
+        <section class="calc" aria-label="Calculadora de declividade">
+          <div class="tabs" role="tablist" aria-label="Modo de cálculo">
+            <button role="tab" id="tab-main" aria-controls="panel-main" aria-selected="true">Calcular declividade</button>
+            <button role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="false" tabindex="-1">Converter % · graus · 1:X</button>
+            <button role="tab" id="tab-size" aria-controls="panel-size" aria-selected="false" tabindex="-1">Dimensionar</button>
+          </div>
+
+          <!-- Modo principal -->
+          <div class="panel" id="panel-main" role="tabpanel" aria-labelledby="tab-main">
+            <div class="grid">
+              <div>
+                <div class="fields two">
+                  <div class="field">
+                    <label for="in-rise">Desnível
+                      <span class="hint">Diferença de altura entre os dois pontos. Use valor negativo para descida.</span>
+                    </label>
+                    <div class="input-row">
+                      <input id="in-rise" type="text" inputmode="decimal" autocomplete="off" value="2,5" aria-describedby="err-rise" />
+                      <span class="unit" aria-hidden="true">m</span>
+                    </div>
+                    <p class="error" id="err-rise"></p>
+                  </div>
+                  <div class="field">
+                    <label for="in-run">Distância horizontal
+                      <span class="hint">Distância em planta (projeção horizontal), não o comprimento inclinado.</span>
+                    </label>
+                    <div class="input-row">
+                      <input id="in-run" type="text" inputmode="decimal" autocomplete="off" value="25" aria-describedby="err-run" />
+                      <span class="unit" aria-hidden="true">m</span>
+                    </div>
+                    <p class="error" id="err-run"></p>
+                  </div>
+                </div>
+
+                <div class="results" aria-label="Resultados">
+                  <div class="result"><div class="value" id="out-pct">—</div><div class="name">Declividade</div></div>
+                  <div class="result"><div class="value" id="out-deg">—</div><div class="name">Inclinação</div></div>
+                  <div class="result"><div class="value" id="out-ratio">—</div><div class="name">Relação</div></div>
+                </div>
+
+                <div class="interpretation" aria-live="polite">
+                  <span class="tag" id="interp-tag">—</span>
+                  <p id="interp-text">Informe o desnível e a distância para ver a interpretação.</p>
+                </div>
+
+                <div class="actions">
+                  <button class="btn" id="btn-copy" type="button">Copiar resultado</button>
+                  <span class="copy-status" id="copy-status" role="status"></span>
+                </div>
+              </div>
+
+              <figure class="diagram">
+                <svg id="diagram" viewBox="0 0 560 330" role="img" aria-label="Diagrama do triângulo formado por desnível, distância horizontal e superfície inclinada">
+                  <line class="dg-ground" x1="20" y1="292" x2="540" y2="292" />
+                  <line class="dg-base" id="dg-base" x1="70" y1="292" x2="500" y2="292" />
+                  <line class="dg-rise" id="dg-rise" x1="500" y1="292" x2="500" y2="249" />
+                  <line class="dg-slope" id="dg-slope" x1="70" y1="292" x2="500" y2="249" />
+                  <path class="dg-arc" id="dg-arc" d="" />
+                  <circle class="dg-point" id="dg-p1" cx="70" cy="292" r="5" />
+                  <circle class="dg-point" id="dg-p2" cx="500" cy="249" r="5" />
+                  <text class="dg-label" id="dg-label-rise" x="512" y="275">2,50 m</text>
+                  <text class="dg-label-sub" id="dg-label-rise-sub" x="512" y="292">desnível</text>
+                  <text class="dg-label" id="dg-label-run" x="285" y="316" text-anchor="middle">25,00 m</text>
+                  <text class="dg-label" id="dg-label-angle" x="128" y="282">5,71°</text>
+                </svg>
+                <figcaption>
+                  Diagrama em escala real do ângulo: a linha inclinada é a superfície do terreno ou da rampa; a tracejada é a
+                  distância horizontal e a vertical, o desnível.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Conversões -->
+          <div class="panel" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" hidden>
+            <p style="margin-top:0;color:var(--muted);max-width:68ch">
+              Digite em <strong style="color:var(--ink)">qualquer um</strong> dos três campos e os outros dois são
+              preenchidos automaticamente. Na relação 1:X, informe apenas o X — por exemplo, 12 para uma rampa de 1:12.
+            </p>
+            <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+              <div class="field">
+                <label for="cv-pct">Declividade</label>
+                <div class="input-row">
+                  <input id="cv-pct" type="text" inputmode="decimal" autocomplete="off" value="8,33" aria-describedby="err-cv" />
+                  <span class="unit" aria-hidden="true">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cv-deg">Inclinação</label>
+                <div class="input-row">
+                  <input id="cv-deg" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-cv" />
+                  <span class="unit" aria-hidden="true">°</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cv-x">Relação 1:X <span class="hint">Informe só o X</span></label>
+                <div class="input-row">
+                  <input id="cv-x" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-cv" />
+                  <span class="unit" aria-hidden="true">1:X</span>
+                </div>
+              </div>
+            </div>
+            <p class="error" id="err-cv"></p>
+            <div class="interpretation" aria-live="polite" style="margin-top:18px">
+              <span class="tag" id="cv-tag">—</span>
+              <p id="cv-text">—</p>
+            </div>
+          </div>
+
+          <!-- Dimensionar -->
+          <div class="panel" id="panel-size" role="tabpanel" aria-labelledby="tab-size" hidden>
+            <div class="segmented" role="group" aria-label="O que você quer descobrir">
+              <button type="button" id="size-mode-dist" aria-pressed="true">Distância necessária</button>
+              <button type="button" id="size-mode-rise" aria-pressed="false">Desnível resultante</button>
+            </div>
+            <div class="fields two">
+              <div class="field">
+                <label for="sz-known" id="sz-known-label">Desnível a vencer
+                  <span class="hint" id="sz-known-hint">Altura que a rampa ou o acesso precisa subir (ou descer).</span>
+                </label>
+                <div class="input-row">
+                  <input id="sz-known" type="text" inputmode="decimal" autocomplete="off" value="0,60" aria-describedby="err-sz-known" />
+                  <span class="unit" aria-hidden="true">m</span>
+                </div>
+                <p class="error" id="err-sz-known"></p>
+              </div>
+              <div class="field">
+                <label for="sz-pct">Declividade desejada
+                  <span class="hint">Ex.: 8,33% é o limite usual de rampa acessível (1:12).</span>
+                </label>
+                <div class="input-row">
+                  <input id="sz-pct" type="text" inputmode="decimal" autocomplete="off" value="8,33" aria-describedby="err-sz-pct" />
+                  <span class="unit" aria-hidden="true">%</span>
+                </div>
+                <p class="error" id="err-sz-pct"></p>
+              </div>
+            </div>
+            <div class="results" style="grid-template-columns:1fr" aria-label="Resultado do dimensionamento">
+              <div class="result">
+                <div class="value" id="sz-out">—</div>
+                <div class="name" id="sz-out-name">Distância horizontal necessária</div>
+              </div>
+            </div>
+            <div class="interpretation" aria-live="polite">
+              <p id="sz-text">—</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="h-formulas">
+          <h2 id="h-formulas">As fórmulas</h2>
+          <p>
+            A <strong>declividade</strong> compara o desnível com a distância horizontal. Ela pode ser expressa em
+            porcentagem, em graus ou na relação 1:X — são três formas de dizer a mesma inclinação:
+          </p>
+          <div class="formula">
+            Declividade (%) <span class="op">=</span> (desnível ÷ distância horizontal) × 100<br />
+            Inclinação (°) <span class="op">=</span> arctan(desnível ÷ distância horizontal)<br />
+            Relação 1:X <span class="op">→</span> X = distância horizontal ÷ desnível
+          </div>
+          <p>
+            Uma declividade de <strong>5%</strong> significa subir (ou descer) <strong>5 metros a cada 100 metros</strong>
+            percorridos na horizontal. Já <strong>100%</strong> não é uma parede: é um ângulo de 45°, em que se sobe
+            1 metro para cada 1 metro avançado (relação 1:1).
+          </p>
+          <div class="examples">
+            <div class="example">
+              <div class="nums">5 m em 100 m<br />= 5,00% · 2,86° · 1:20</div>
+              <p>Subida suave, típica de estrada ou caminho bem projetado.</p>
+            </div>
+            <div class="example">
+              <div class="nums">0,60 m em 7,20 m<br />= 8,33% · 4,76° · 1:12</div>
+              <p>Limite usual de rampa acessível: 1 metro de altura para cada 12 metros de rampa.</p>
+            </div>
+            <div class="example">
+              <div class="nums">10 m em 50 m<br />= 20,00% · 11,31° · 1:5</div>
+              <p>Terreno bem inclinado: exige atenção a drenagem, contenção e acesso de veículos.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="h-table">
+          <h2 id="h-table">Tabela de referência rápida</h2>
+          <div class="table-wrap">
+            <table>
+              <caption>Conversões mais usadas no dia a dia. Toque em “Usar” para carregar o valor no conversor.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Declividade</th>
+                  <th scope="col">Inclinação</th>
+                  <th scope="col" class="col-ratio">Relação</th>
+                  <th scope="col" class="col-note"><span class="note">Referência</span></th>
+                  <th scope="col"><span class="note">Ação</span></th>
+                </tr>
+              </thead>
+              <tbody id="ref-table"></tbody>
+            </table>
+          </div>
+          <p>
+            Repare que porcentagem e graus <strong>não crescem na mesma proporção</strong>: 45° corresponde a 100%, e não a
+            45%. Por isso, projetos de rampas, estradas e terraplenagem costumam especificar a declividade em porcentagem
+            ou na relação 1:X, e não em graus.
+          </p>
+        </section>
+
+        <section class="block" aria-labelledby="h-uses">
+          <h2 id="h-uses">Onde a declividade importa</h2>
+          <div class="uses">
+            <div class="use">
+              <h3>Rampas e acessibilidade</h3>
+              <p>
+                Rampas de acesso costumam seguir o limite de 8,33% (1:12). Acima disso, o esforço para cadeiras de rodas
+                e carrinhos cresce rápido — confira sempre a norma vigente e as exigências do seu município.
+              </p>
+            </div>
+            <div class="use">
+              <h3>Estradas e acessos</h3>
+              <p>
+                A declividade define se um veículo sobe com segurança, o desgaste de freios na descida e o risco de
+                erosão da pista. Acessos rurais muito íngremes pedem drenagem e revestimento adequados.
+              </p>
+            </div>
+            <div class="use">
+              <h3>Terrenos e construção</h3>
+              <p>
+                Conhecer a declividade do lote ajuda a estimar terraplenagem, muros de contenção e a posição da
+                construção. Terrenos acima de 20% costumam encarecer a obra e exigem estudo mais cuidadoso.
+              </p>
+            </div>
+            <div class="use">
+              <h3>Drenagem e escoamento</h3>
+              <p>
+                Água precisa de caimento para escoar, mas declividade demais acelera o fluxo e causa erosão. Telhados,
+                calhas, pisos externos e valetas são dimensionados com essa relação em mente.
+              </p>
+            </div>
+          </div>
+          <p>
+            Quer o passo a passo completo, com exemplos de campo? Leia o artigo
+            <a href="https://gpsmtopografia.blogspot.com/">“Como Calcular Declividade e Inclinação em Topografia”</a>
+            no blog GPSM Topografia.
+          </p>
+        </section>
+
+        <section class="block" aria-labelledby="h-faq">
+          <h2 id="h-faq">Perguntas frequentes</h2>
+          <details>
+            <summary>Qual a diferença entre declividade em % e inclinação em graus?</summary>
+            <p>
+              A porcentagem é a razão entre desnível e distância horizontal multiplicada por 100; o grau é o ângulo que a
+              superfície forma com a horizontal. São medidas da mesma inclinação, ligadas pela função tangente:
+              declividade (%) = tan(ângulo) × 100.
+            </p>
+          </details>
+          <details>
+            <summary>Como medir o desnível e a distância na prática?</summary>
+            <p>
+              Para estimativas rápidas, uma mangueira de nível, um nível de bolha com régua ou aplicativos de celular
+              ajudam. Para projetos, compra de terreno ou regularização, o levantamento topográfico com equipamentos de
+              precisão é o caminho seguro — um erro pequeno na medição muda bastante o resultado em distâncias curtas.
+            </p>
+          </details>
+          <details>
+            <summary>Declividade de 100% é uma parede vertical?</summary>
+            <p>
+              Não. 100% significa subir 1 metro para cada 1 metro avançado na horizontal, o que forma um ângulo de 45°.
+              Uma parede vertical teria distância horizontal zero — declividade infinita e ângulo de 90°.
+            </p>
+          </details>
+          <details>
+            <summary>O que significa a relação 1:X?</summary>
+            <p>
+              Significa que, para cada 1 metro de desnível, são necessários X metros de distância horizontal. Uma rampa
+              1:12, por exemplo, avança 12 metros para subir 1 metro — o mesmo que 8,33% de declividade.
+            </p>
+          </details>
+          <details>
+            <summary>Qual declividade é considerada aceitável para um terreno?</summary>
+            <p>
+              Depende do uso. Como referência geral: até 2% é praticamente plano; de 2% a 5%, suave; de 5% a 10%,
+              moderado; de 10% a 20%, íngreme; acima de 20%, muito íngreme. Normas de loteamento, zoneamento e
+              acessibilidade têm limites próprios — verifique a legislação do seu município.
+            </p>
+          </details>
+        </section>
+
+        <section class="cta" aria-labelledby="h-cta">
+          <h2 id="h-cta">Precisa medir o seu terreno de verdade?</h2>
+          <p>
+            A calculadora resolve a conta, mas a decisão — comprar, construir, regularizar ou georreferenciar — pede
+            medição precisa em campo. Conheça o trabalho da GPSM Topografia e peça um orçamento pelo blog.
+          </p>
+          <a href="https://gpsmtopografia.blogspot.com/">Visitar o GPSM Topografia</a>
+        </section>
+      </main>
+
+      <footer>
+        <p>
+          Calculadora gratuita do <a href="https://gpsmtopografia.blogspot.com/">GPSM Topografia</a> — resultados de
+          referência geral, que não substituem levantamento topográfico nem as normas aplicáveis ao seu projeto.
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var fmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function $(id) { return document.getElementById(id); }
+
+        // Aceita vírgula ou ponto decimal, inclusive milhar brasileiro (1.234,56).
+        function parseNum(raw) {
+          if (typeof raw !== "string") return NaN;
+          var s = raw.trim().replace(/\s+/g, "");
+          if (s === "") return NaN;
+          if (s.indexOf(",") !== -1 && s.indexOf(".") !== -1) {
+            s = s.replace(/\./g, "").replace(",", ".");
+          } else if (s.indexOf(",") !== -1) {
+            s = s.replace(",", ".");
+          }
+          if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
+          var n = Number(s);
+          return isFinite(n) ? n : NaN;
+        }
+
+        function fmtNum(n) {
+          if (!isFinite(n)) return "—";
+          // Evita "-0,00"
+          if (Math.abs(n) < 0.005) n = 0;
+          return fmt.format(n);
+        }
+
+        function band(pctAbs) {
+          if (pctAbs <= 2) return { tag: "Plano", text: "praticamente plano — caimento mínimo, atenção apenas ao escoamento da água." };
+          if (pctAbs <= 5) return { tag: "Suave", text: "inclinação suave, confortável para pedestres, veículos e construção." };
+          if (pctAbs <= 10) return { tag: "Moderado", text: "inclinação moderada — já pede cuidado em rampas de acessibilidade e drenagem." };
+          if (pctAbs <= 20) return { tag: "Íngreme", text: "terreno ou acesso íngreme — avalie drenagem, contenção e segurança de veículos." };
+          return { tag: "Muito íngreme", text: "inclinação muito forte — exige estudo técnico de estabilidade, erosão e acesso." };
+        }
+
+        function setError(input, errEl, msg) {
+          errEl.textContent = msg || "";
+          if (msg) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        }
+
+        /* ---------- Abas ---------- */
+        var tabs = [$("tab-main"), $("tab-convert"), $("tab-size")];
+        function selectTab(tab, focus) {
+          tabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute("aria-selected", active ? "true" : "false");
+            t.tabIndex = active ? 0 : -1;
+            $(t.getAttribute("aria-controls")).hidden = !active;
+          });
+          if (focus) tab.focus();
+        }
+        tabs.forEach(function (tab, i) {
+          tab.addEventListener("click", function () { selectTab(tab, false); });
+          tab.addEventListener("keydown", function (e) {
+            var next = null;
+            if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+            if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+            if (next) { e.preventDefault(); selectTab(next, true); }
+          });
+        });
+
+        /* ---------- Modo principal ---------- */
+        var inRise = $("in-rise"), inRun = $("in-run");
+        var outPct = $("out-pct"), outDeg = $("out-deg"), outRatio = $("out-ratio");
+        var interpTag = $("interp-tag"), interpText = $("interp-text");
+        var lastSummary = "";
+
+        function drawDiagram(rise, run) {
+          var baseY = 292, leftX = 70, maxW = 400, maxH = 215;
+          var ratio = run > 0 ? rise / run : 0;
+          var absRatio = Math.abs(ratio);
+          var w = maxW, h = absRatio * maxW;
+          if (h > maxH) { h = maxH; w = absRatio > 0 ? maxH / absRatio : maxW; }
+          if (w < 60) w = 60; // mantém o triângulo legível em inclinações extremas
+          var rightX = leftX + w;
+          var topY = ratio >= 0 ? baseY - h : baseY;
+          var startY = ratio >= 0 ? baseY : baseY - h;
+
+          var base = $("dg-base"), riseLine = $("dg-rise"), slope = $("dg-slope"), arc = $("dg-arc");
+          base.setAttribute("x1", leftX); base.setAttribute("y1", baseY);
+          base.setAttribute("x2", rightX); base.setAttribute("y2", baseY);
+          riseLine.setAttribute("x1", rightX); riseLine.setAttribute("y1", baseY);
+          riseLine.setAttribute("x2", rightX); riseLine.setAttribute("y2", ratio >= 0 ? topY : startY);
+          slope.setAttribute("x1", leftX); slope.setAttribute("y1", startY);
+          slope.setAttribute("x2", rightX); slope.setAttribute("y2", topY);
+          $("dg-p1").setAttribute("cx", leftX); $("dg-p1").setAttribute("cy", startY);
+          $("dg-p2").setAttribute("cx", rightX); $("dg-p2").setAttribute("cy", topY);
+
+          // Arco do ângulo no ponto de partida (subida) ou de chegada (descida)
+          var deg = Math.atan(absRatio) * 180 / Math.PI;
+          var r = 46;
+          if (deg > 0.4) {
+            var a = Math.atan(absRatio);
+            var ex = leftX + r * Math.cos(a);
+            var ey = ratio >= 0 ? baseY - r * Math.sin(a) : startY + r * Math.sin(a);
+            var sy = ratio >= 0 ? baseY : startY;
+            arc.setAttribute("d", "M " + (leftX + r) + " " + sy + " A " + r + " " + r + " 0 0 " +
+              (ratio >= 0 ? 0 : 1) + " " + ex.toFixed(1) + " " + ey.toFixed(1));
+            arc.style.display = "";
+          } else {
+            arc.style.display = "none";
+          }
+
+          var labelRise = $("dg-label-rise"), labelRiseSub = $("dg-label-rise-sub");
+          var midRiseY = (baseY + (ratio >= 0 ? topY : startY)) / 2;
+          labelRise.textContent = fmtNum(rise) + " m";
+          var labelOnLeft = rightX > 420;
+          var labelX = labelOnLeft ? rightX - 12 : rightX + 12;
+          var labelAnchor = labelOnLeft ? "end" : "start";
+          labelRise.setAttribute("x", labelX);
+          labelRise.setAttribute("text-anchor", labelAnchor);
+          labelRise.setAttribute("y", Math.max(midRiseY - 4, 26));
+          labelRiseSub.setAttribute("x", labelX);
+          labelRiseSub.setAttribute("text-anchor", labelAnchor);
+          labelRiseSub.setAttribute("y", Math.max(midRiseY - 4, 26) + 17);
+
+          var labelRun = $("dg-label-run");
+          labelRun.textContent = fmtNum(run) + " m de distância horizontal";
+          labelRun.setAttribute("x", leftX + w / 2);
+
+          var labelAngle = $("dg-label-angle");
+          labelAngle.textContent = fmtNum(deg) + "°";
+          labelAngle.setAttribute("x", leftX + r + 12);
+          labelAngle.setAttribute("y", (ratio >= 0 ? baseY : startY) + (ratio >= 0 ? -8 : 20));
+        }
+
+        function calcMain() {
+          var rise = parseNum(inRise.value);
+          var run = parseNum(inRun.value);
+          var ok = true;
+          if (isNaN(rise)) { setError(inRise, $("err-rise"), "Informe um número válido para o desnível (ex.: 2,5)."); ok = false; }
+          else setError(inRise, $("err-rise"), "");
+          if (isNaN(run)) { setError(inRun, $("err-run"), "Informe um número válido para a distância (ex.: 25)."); ok = false; }
+          else if (run <= 0) { setError(inRun, $("err-run"), "A distância horizontal precisa ser maior que zero."); ok = false; }
+          else setError(inRun, $("err-run"), "");
+
+          if (!ok) {
+            outPct.textContent = outDeg.textContent = outRatio.textContent = "—";
+            interpTag.textContent = "Confira os valores";
+            interpText.textContent = "Corrija os campos destacados para ver o resultado.";
+            lastSummary = "";
+            return;
+          }
+
+          var ratio = rise / run;
+          var pct = ratio * 100;
+          var deg = Math.atan(ratio) * 180 / Math.PI;
+          outPct.textContent = fmtNum(pct) + "%";
+          outDeg.textContent = fmtNum(deg) + "°";
+          outRatio.textContent = rise === 0 ? "— (plano)" : "1:" + fmtNum(run / Math.abs(rise));
+
+          var b = band(Math.abs(pct));
+          var direction = rise > 0 ? "de subida" : rise < 0 ? "de descida" : "";
+          interpTag.textContent = b.tag + (direction ? " · " + direction.replace("de ", "") : "");
+          interpText.innerHTML =
+            "<strong>" + fmtNum(Math.abs(pct)) + "%</strong> " + direction + " — " + b.text +
+            " Faixas de referência geral: até 2% plano; 2–5% suave; 5–10% moderado; 10–20% íngreme; acima de 20% muito íngreme.";
+
+          lastSummary =
+            "Declividade: " + fmtNum(pct) + "% · Inclinação: " + fmtNum(deg) + "° · Relação: " +
+            (rise === 0 ? "plano" : "1:" + fmtNum(run / Math.abs(rise))) +
+            " (desnível de " + fmtNum(rise) + " m em " + fmtNum(run) + " m de distância horizontal) — GPSM Topografia";
+
+          drawDiagram(rise, run);
+        }
+        inRise.addEventListener("input", calcMain);
+        inRun.addEventListener("input", calcMain);
+
+        $("btn-copy").addEventListener("click", function () {
+          var status = $("copy-status");
+          if (!lastSummary) { status.textContent = "Nada para copiar ainda."; return; }
+          function done() { status.textContent = "Resultado copiado."; }
+          function fail() { status.textContent = "Não foi possível copiar automaticamente."; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastSummary).then(done, fail);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = lastSummary;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+            document.body.removeChild(ta);
+          }
+        });
+
+        /* ---------- Conversões ---------- */
+        var cvPct = $("cv-pct"), cvDeg = $("cv-deg"), cvX = $("cv-x"), errCv = $("err-cv");
+        var cvTag = $("cv-tag"), cvText = $("cv-text");
+        var cvUpdating = false;
+
+        function showConversion(pct) {
+          var deg = Math.atan(pct / 100) * 180 / Math.PI;
+          var b = band(Math.abs(pct));
+          cvTag.textContent = b.tag;
+          cvText.innerHTML =
+            "<strong>" + fmtNum(pct) + "%</strong> = <strong>" + fmtNum(deg) + "°</strong>" +
+            (pct === 0 ? " (superfície plana)" : " = relação <strong>1:" + fmtNum(100 / Math.abs(pct)) + "</strong>") +
+            " — " + b.text;
+        }
+
+        function convertFrom(source) {
+          if (cvUpdating) return;
+          var pct = NaN, msg = "";
+          if (source === "pct") {
+            pct = parseNum(cvPct.value);
+            if (isNaN(pct)) msg = "Informe uma declividade válida em % (ex.: 8,33).";
+          } else if (source === "deg") {
+            var deg = parseNum(cvDeg.value);
+            if (isNaN(deg)) msg = "Informe um ângulo válido em graus (ex.: 4,76).";
+            else if (deg <= -90 || deg >= 90) msg = "O ângulo precisa estar entre −90° e 90° (sem incluir os extremos).";
+            else pct = Math.tan(deg * Math.PI / 180) * 100;
+          } else {
+            var x = parseNum(cvX.value);
+            if (isNaN(x)) msg = "Informe o X da relação 1:X (ex.: 12 para 1:12).";
+            else if (x === 0) msg = "O X da relação 1:X não pode ser zero.";
+            else pct = 100 / x;
+          }
+          errCv.textContent = msg;
+          [cvPct, cvDeg, cvX].forEach(function (el) {
+            if (msg && el === (source === "pct" ? cvPct : source === "deg" ? cvDeg : cvX)) el.setAttribute("aria-invalid", "true");
+            else el.removeAttribute("aria-invalid");
+          });
+          if (msg || isNaN(pct)) {
+            cvTag.textContent = "Confira o valor";
+            cvText.textContent = "Corrija o campo destacado para ver a conversão.";
+            return;
+          }
+          cvUpdating = true;
+          if (source !== "pct") cvPct.value = fmtNum(pct);
+          if (source !== "deg") cvDeg.value = fmtNum(Math.atan(pct / 100) * 180 / Math.PI);
+          if (source !== "x") cvX.value = pct === 0 ? "" : fmtNum(100 / pct);
+          cvUpdating = false;
+          showConversion(pct);
+        }
+        cvPct.addEventListener("input", function () { convertFrom("pct"); });
+        cvDeg.addEventListener("input", function () { convertFrom("deg"); });
+        cvX.addEventListener("input", function () { convertFrom("x"); });
+
+        /* ---------- Dimensionar ---------- */
+        var sizeMode = "dist"; // "dist" = descobrir distância; "rise" = descobrir desnível
+        var szKnown = $("sz-known"), szPct = $("sz-pct");
+        var szOut = $("sz-out"), szOutName = $("sz-out-name"), szText = $("sz-text");
+
+        function setSizeMode(mode) {
+          sizeMode = mode;
+          $("size-mode-dist").setAttribute("aria-pressed", mode === "dist" ? "true" : "false");
+          $("size-mode-rise").setAttribute("aria-pressed", mode === "rise" ? "true" : "false");
+          if (mode === "dist") {
+            $("sz-known-label").childNodes[0].textContent = "Desnível a vencer ";
+            $("sz-known-hint").textContent = "Altura que a rampa ou o acesso precisa subir (ou descer).";
+            szOutName.textContent = "Distância horizontal necessária";
+          } else {
+            $("sz-known-label").childNodes[0].textContent = "Distância horizontal disponível ";
+            $("sz-known-hint").textContent = "Espaço em planta que você tem para a rampa ou o acesso.";
+            szOutName.textContent = "Desnível resultante";
+          }
+          calcSize();
+        }
+        $("size-mode-dist").addEventListener("click", function () { setSizeMode("dist"); });
+        $("size-mode-rise").addEventListener("click", function () { setSizeMode("rise"); });
+
+        function calcSize() {
+          var known = parseNum(szKnown.value);
+          var pct = parseNum(szPct.value);
+          var ok = true;
+          if (isNaN(known)) {
+            setError(szKnown, $("err-sz-known"),
+              sizeMode === "dist" ? "Informe um desnível válido (ex.: 0,60)." : "Informe uma distância válida (ex.: 7,20).");
+            ok = false;
+          } else if (sizeMode === "rise" && known <= 0) {
+            setError(szKnown, $("err-sz-known"), "A distância horizontal precisa ser maior que zero.");
+            ok = false;
+          } else setError(szKnown, $("err-sz-known"), "");
+
+          if (isNaN(pct)) { setError(szPct, $("err-sz-pct"), "Informe uma declividade válida em % (ex.: 8,33)."); ok = false; }
+          else if (sizeMode === "dist" && pct === 0) {
+            setError(szPct, $("err-sz-pct"), "Com declividade de 0% não há como vencer desnível algum — informe um valor diferente de zero.");
+            ok = false;
+          } else setError(szPct, $("err-sz-pct"), "");
+
+          if (!ok) {
+            szOut.textContent = "—";
+            szText.textContent = "Corrija os campos destacados para ver o resultado.";
+            return;
+          }
+
+          var deg = Math.atan(pct / 100) * 180 / Math.PI;
+          if (sizeMode === "dist") {
+            var dist = Math.abs(known) / (Math.abs(pct) / 100);
+            szOut.textContent = fmtNum(dist) + " m";
+            szText.innerHTML =
+              "Para vencer <strong>" + fmtNum(Math.abs(known)) + " m</strong> de desnível a <strong>" + fmtNum(pct) +
+              "%</strong> (" + fmtNum(deg) + "°" + (pct !== 0 ? ", relação 1:" + fmtNum(100 / Math.abs(pct)) : "") +
+              "), você precisa de <strong>" + fmtNum(dist) + " m</strong> de distância horizontal." +
+              (dist > 0 ? " Lembre de somar patamares e áreas de manobra, quando a norma exigir." : "");
+          } else {
+            var rise = known * pct / 100;
+            szOut.textContent = fmtNum(rise) + " m";
+            szText.innerHTML =
+              "Em <strong>" + fmtNum(known) + " m</strong> de distância horizontal a <strong>" + fmtNum(pct) +
+              "%</strong> (" + fmtNum(deg) + "°), o desnível " + (rise >= 0 ? "vencido" : "de descida") +
+              " é de <strong>" + fmtNum(Math.abs(rise)) + " m</strong>.";
+          }
+        }
+        szKnown.addEventListener("input", calcSize);
+        szPct.addEventListener("input", calcSize);
+
+        /* ---------- Tabela de referência ---------- */
+        var refs = [
+          { pct: 1, note: "Caimento mínimo de piso" },
+          { pct: 2, note: "Plano, escoamento leve" },
+          { pct: 5, note: "Subida suave" },
+          { pct: 8.33, note: "Rampa acessível (1:12)" },
+          { pct: 10, note: "Moderado" },
+          { pct: 20, note: "Íngreme" },
+          { pct: 30, note: "Muito íngreme" },
+          { pct: 100, note: "Equivale a 45°" }
+        ];
+        var tbody = $("ref-table");
+        refs.forEach(function (ref) {
+          var deg = Math.atan(ref.pct / 100) * 180 / Math.PI;
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + fmtNum(ref.pct) + "%</td>" +
+            "<td>" + fmtNum(deg) + "°</td>" +
+            "<td class=\"col-ratio\">1:" + fmtNum(100 / ref.pct) + "</td>" +
+            "<td class=\"col-note\"><span class=\"note\">" + ref.note + "</span></td>" +
+            "<td></td>";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "use-row";
+          btn.textContent = "Usar";
+          btn.setAttribute("aria-label", "Usar " + fmtNum(ref.pct) + "% no conversor");
+          btn.addEventListener("click", function () {
+            cvPct.value = fmtNum(ref.pct);
+            convertFrom("pct");
+            selectTab($("tab-convert"), false);
+            document.querySelector(".calc").scrollIntoView({ behavior: "smooth", block: "start" });
+            cvPct.focus({ preventScroll: true });
+          });
+          tr.lastChild.appendChild(btn);
+          tbody.appendChild(tr);
+        });
+
+        /* ---------- Estado inicial ---------- */
+        calcMain();
+        convertFrom("pct");
+        calcSize();
+      })();
+    </script>
+  </body>
+</html>
