@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de Azimute, Rumo e Escala | GPSM Topografia</title>
+<meta name="description" content="Converta azimute em rumo e rumo em azimute, e calcule escala, distância real e distância no desenho. Ferramenta gratuita do GPSM Topografia.">
+<link rel="canonical" href="https://geansm2.github.io/gpsm-ferramentas/calculadora-azimute-rumo-escala.html">
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:760px;margin:auto;padding:20px;line-height:1.55;color:#17202a}h1{font-size:1.7rem}section{border:1px solid #d5dbdb;border-radius:12px;padding:16px;margin:16px 0}label{display:block;margin:10px 0 4px}input,select{width:100%;padding:10px;font-size:1rem;box-sizing:border-box}.out{background:#eef6f1;border-radius:8px;padding:12px;margin-top:12px;font-weight:600}a{color:#146c43}</style></head><body>
+<h1>Calculadora de azimute, rumo e escala</h1>
+<p>Ferramenta gratuita do <a href="https://gpsmtopografia.blogspot.com/">GPSM Topografia</a>. Azimute é o ângulo de 0° a 360° medido do norte, no sentido horário. Rumo é o ângulo de 0° a 90° a partir do norte ou do sul, indicando o quadrante (NE, SE, SW ou NW).</p>
+<section><h2>Azimute → rumo</h2><label>Azimute (graus)</label><input id="az" type="number" step="any" value="135"><div class="out" id="azout"></div></section>
+<section><h2>Rumo → azimute</h2><label>Rumo (graus, 0–90)</label><input id="ru" type="number" step="any" value="45"><label>Quadrante</label><select id="q"><option>NE</option><option selected>SE</option><option>SW</option><option>NW</option></select><div class="out" id="ruout"></div></section>
+<section><h2>Escala</h2><label>Distância no desenho (cm)</label><input id="dc" type="number" step="any" value="5"><label>Escala 1:</label><input id="esc" type="number" step="any" value="1000"><div class="out" id="escout"></div>
+<p>Exemplo: 5 cm em escala 1:1000 representam 50 m no terreno. Para descobrir a escala, divida a distância real pela distância no desenho, na mesma unidade.</p></section>
+<h2>Perguntas frequentes</h2>
+<h3>Qual a diferença entre azimute e rumo?</h3><p>O azimute vai de 0° a 360° a partir do norte; o rumo vai de 0° a 90° a partir do norte ou do sul, sempre com o quadrante.</p>
+<h3>Como converter azimute em rumo?</h3><p>Identifique o quadrante do azimute e subtraia: no SE, rumo = 180° − azimute; no SW, rumo = azimute − 180°; no NW, rumo = 360° − azimute.</p>
+<p>Veja também: <a href="calculadora-declividade.html">calculadora de declividade</a> · <a href="https://gpsmtopografia.blogspot.com/">blog GPSM Topografia</a></p>
+<script>
+const f=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+function calc(){let az=((parseFloat(document.getElementById('az').value)||0)%360+360)%360;let r,q;
+if(az<=90){r=az;q='NE'}else if(az<=180){r=180-az;q='SE'}else if(az<=270){r=az-180;q='SW'}else{r=360-az;q='NW'}
+azout.textContent=`Azimute ${f(az)}° = rumo ${f(r)}° ${q}`;
+let ru=Math.min(90,Math.max(0,parseFloat(document.getElementById('ru').value)||0));let quad=document.getElementById('q').value;
+let a=quad=='NE'?ru:quad=='SE'?180-ru:quad=='SW'?180+ru:360-ru;
+ruout.textContent=`Rumo ${f(ru)}° ${quad} = azimute ${f(a)}°`;
+let dc=parseFloat(document.getElementById('dc').value)||0,esc=parseFloat(document.getElementById('esc').value)||0;
+escout.textContent=`${f(dc)} cm em 1:${f(esc)} = ${f(dc*esc/100)} m no terreno`;}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
