@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de Área por Coordenadas (Gauss) — GPSM Topografia</title>
+<meta name="description" content="Calcule a área de um polígono pelas coordenadas dos vértices pelo método de Gauss (shoelace): área em m² e hectares, perímetro e lados. Grátis.">
+<link rel="canonical" href="https://geansm2.github.io/gpsm-ferramentas/calculadora-area-coordenadas.html">
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:auto;padding:16px;line-height:1.5}textarea{width:100%;height:140px}input,button{padding:10px;font-size:16px}.r{background:#eef6ee;padding:14px;border-radius:8px;margin-top:12px}</style></head>
+<body><h1>Calculadora de Área por Coordenadas</h1>
+<p>Área de polígono pelo <strong>método de Gauss</strong> (fórmula do cadarço/shoelace), o mesmo usado em memorial descritivo e georreferenciamento. Cole um vértice por linha, no formato <code>X Y</code> ou <code>X,Y</code> (aceita vírgula decimal). Não precisa repetir o primeiro ponto no fim.</p>
+<textarea id="pts">0 0
+100 0
+100 50
+0 50</textarea>
+<button onclick="calc()">Calcular área</button>
+<div class="r" id="out"></div>
+<h2>Como funciona</h2>
+<p>A área é metade do valor absoluto da soma cruzada das coordenadas: A = ½·|Σ(x<sub>i</sub>·y<sub>i+1</sub> − x<sub>i+1</sub>·y<sub>i</sub>)|. O perímetro soma as distâncias entre vértices consecutivos. Coordenadas em metros (ex.: UTM/SIRGAS2000) dão área em m²; divida por 10.000 para hectares.</p>
+<h2>Perguntas frequentes</h2>
+<p><strong>Serve para imóvel rural?</strong> Serve para conferir a área a partir das coordenadas dos vértices. O memorial descritivo oficial exige levantamento por profissional credenciado no INCRA.</p>
+<p><strong>A ordem dos pontos importa?</strong> Sim: informe os vértices em sequência ao redor do polígono (horário ou anti-horário).</p>
+<p><a href="https://gpsmtopografia.blogspot.com/">← GPSM Topografia</a> · <a href="index.html">Outras calculadoras</a></p>
+<script>
+function calc(){const lines=document.getElementById('pts').value.trim().split(/\n+/);const p=[];
+for(const l of lines){const v=l.trim().replace(/;/g,' ').split(/[\s,]+/).filter(Boolean).map(s=>parseFloat(s.replace(',','.')));
+if(v.length>=2&&isFinite(v[0])&&isFinite(v[1]))p.push(v);}
+const out=document.getElementById('out');
+if(p.length<3){out.textContent='Informe pelo menos 3 vértices.';return;}
+let s=0,per=0;const lados=[];
+for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];
+const d=Math.hypot(b[0]-a[0],b[1]-a[1]);per+=d;lados.push(d.toFixed(2));}
+const area=Math.abs(s)/2;
+out.innerHTML=`<strong>Área: ${area.toLocaleString('pt-BR',{maximumFractionDigits:2})} m²</strong> = ${(area/10000).toLocaleString('pt-BR',{maximumFractionDigits:4})} ha<br>Perímetro: ${per.toFixed(2)} m<br>Lados (m): ${lados.join(' · ')}`;}
+calc();
+</script></body></html>
